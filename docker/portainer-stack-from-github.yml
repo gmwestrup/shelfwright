@@ -1,0 +1,79 @@
+# ============================================================
+# SHELFWRIGHT - Portainer stack that LOADS THE APP FROM GITHUB
+#
+# Paste this into Portainer: Stacks > Add stack > Web editor.
+# On every start the container downloads core.py, app.py and
+# templates/index.html from the GitHub repo, installs the three
+# Python packages, and runs. No build step, no files to copy.
+#
+# Set these under "Environment variables" in Portainer
+# (or replace the ${...} values below):
+#   SOURCE_PATH  your messy library   (read-only, never touched)
+#   DEST_PATH    output for the clean library
+#   SHELFWRIGHT_REF   optional - branch or tag to run.
+#                     "main" = always the latest, "v1.12.2" = pinned.
+#
+# ASUSTOR: host paths live under /share/ and are CASE-SENSITIVE,
+# e.g. /share/Volume10/Audiobooks-messy  (see:  ls /share)
+#
+# Network: host mode (no port mapping; the app listens on 8765 of
+# the NAS itself). If port 8765 is taken, add  - PORT=8766  below.
+# Prefer a normal port mapping? Delete "network_mode: host" and
+# uncomment the "ports:" lines.
+#
+# If GitHub can't be reached on a restart, the copy from the last
+# successful start (kept in the named volume) is used instead.
+# The web page has NO login - keep it on your LAN, never port-forward.
+# ============================================================
+services:
+  shelfwright:
+    image: python:3.12-slim
+    container_name: shelfwright
+    working_dir: /app
+    network_mode: host
+    # ports:
+    #   - "8765:8765"
+    volumes:
+      - shelfwright-app:/app
+      - ${SOURCE_PATH:?Set SOURCE_PATH to your messy library folder}:/source:ro
+      - ${DEST_PATH:?Set DEST_PATH to the clean output folder}:/dest
+    environment:
+      - PORT=8765
+      - SHELFWRIGHT_REPO=${SHELFWRIGHT_REPO:-gmwestrup/shelfwright}
+      - SHELFWRIGHT_REF=${SHELFWRIGHT_REF:-main}
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        pip install --no-cache-dir flask mutagen waitress
+        python - <<'PY'
+        import os, sys, urllib.request
+        raw = os.environ.get("SHELFWRIGHT_RAW", "https://raw.githubusercontent.com")
+        base = "%s/%s/%s/docker/" % (raw, os.environ["SHELFWRIGHT_REPO"], os.environ["SHELFWRIGHT_REF"])
+        os.makedirs("templates", exist_ok=True)
+        ok = True
+        for f in ("core.py", "app.py", "templates/index.html"):
+            try:
+                data = urllib.request.urlopen(base + f, timeout=30).read()
+                if len(data) < 500:
+                    raise ValueError("file too small (%d bytes)" % len(data))
+                open(f + ".new", "wb").write(data)
+            except Exception as e:
+                ok = False
+                print("Could not download %s%s: %s" % (base, f, e))
+        if ok:
+            for f in ("core.py", "app.py", "templates/index.html"):
+                os.replace(f + ".new", f)
+            print("Shelfwright files loaded from", base)
+        elif all(os.path.exists(f) for f in ("core.py", "app.py", "templates/index.html")):
+            print("Using the copy from the last successful start.")
+        else:
+            print("No copy available. Check SHELFWRIGHT_REPO / SHELFWRIGHT_REF and that the repo is public.")
+            sys.exit(1)
+        PY
+        exec python app.py
+
+volumes:
+  shelfwright-app:

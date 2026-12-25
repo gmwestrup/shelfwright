@@ -20,7 +20,7 @@ from flask import Flask, jsonify, request, render_template, Response
 
 import core
 
-VERSION = "1.12.1"
+VERSION = "1.12.2"
 
 app = Flask(__name__)
 

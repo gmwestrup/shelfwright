@@ -4,6 +4,14 @@ All notable changes to Library Organizer, newest first. Both editions
 (Windows and Docker/NAS) ship the same `core.py` / `app.py` / templates,
 so every entry applies to both unless noted.
 
+## v1.12.2 — Portainer stack that loads from GitHub
+
+- New `docker/portainer-stack-from-github.yml`: a Portainer web-editor stack that
+  downloads the app from the GitHub repo on every start (branch or tag selectable
+  with `SHELFWRIGHT_REF`), with a cached fallback if GitHub is unreachable.
+  Paths come from Portainer environment variables (`SOURCE_PATH`, `DEST_PATH`).
+- Documented as "Method A2" in `docs/INSTALL.md`. No app behavior changes.
+
 ## v1.12.1 — repo polish and a table-refresh fix
 
 - **Fix:** after clicking Scan, Copy or Lookup on a very small library, the
