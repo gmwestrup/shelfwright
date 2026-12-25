@@ -1,0 +1,19 @@
+# ============================================================
+# BUILD VERSION - only for SSH / command-line use, where the
+# Dockerfile sits next to this file:
+#     cd /path/to/shelfwright/docker
+#     docker compose -f docker-compose.build.yml up -d --build
+# (Portainer stacks can't use this - they have no build folder.)
+# ============================================================
+services:
+  shelfwright:
+    build: .
+    container_name: shelfwright
+    ports:
+      - "8765:8765"
+    volumes:
+      - /path/to/your/messy-library:/source:ro
+      - /path/to/your/clean-output:/dest
+    environment:
+      - PORT=8765
+    restart: unless-stopped

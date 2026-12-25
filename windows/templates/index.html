@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelfwright</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Crect width=%22256%22 height=%22256%22 rx=%2258%22 fill=%22%2322313F%22/%3E%3Crect x=%2248%22 y=%2298%22 width=%2234%22 height=%22108%22 rx=%224%22 fill=%22%238DA3B5%22/%3E%3Crect x=%2248%22 y=%22112%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%2248%22 y=%22180%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%2290%22 y=%2276%22 width=%2234%22 height=%22130%22 rx=%224%22 fill=%22%23F4F1EA%22/%3E%3Crect x=%2290%22 y=%2290%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%2290%22 y=%22180%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%22132%22 y=%2254%22 width=%2234%22 height=%22152%22 rx=%224%22 fill=%22%238DA3B5%22/%3E%3Crect x=%22132%22 y=%2268%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%22132%22 y=%22180%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%22174%22 y=%2232%22 width=%2234%22 height=%22174%22 rx=%224%22 fill=%22%23F4F1EA%22/%3E%3Crect x=%22174%22 y=%2246%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%22174%22 y=%22180%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%2234%22 y=%22206%22 width=%22188%22 height=%2211%22 rx=%225.5%22 fill=%22%23C2913A%22/%3E%3C/svg%3E">
+<style>
+:root{--ink:#1B2733;--ink2:#22313F;--paper:#F4F1EA;--brass:#C2913A;--steel:#8DA3B5;
+  --good:#D9F2D9;--warn:#FFE9C9;--bad:#F6D0D0;--info:#CCE4F7;
+  --mono:ui-monospace,Consolas,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--paper);color:#2B3540}
+header{background:var(--ink);color:#E9EDF1;padding:14px 22px;display:flex;
+  align-items:baseline;gap:14px;flex-wrap:wrap}
+header h1{font-size:1.05rem;margin:0;font-weight:600}
+header .logo{width:26px;height:26px;align-self:center;flex:none}
+header .sub{font-family:var(--mono);font-size:.72rem;color:var(--brass);
+  letter-spacing:.12em;text-transform:uppercase}
+.bar{background:#fff;border-bottom:1px solid #DDD6C6;padding:12px 22px;display:flex;
+  gap:10px;align-items:center;flex-wrap:wrap}
+.bar label{font-size:.82rem;color:#4B5764}
+input[type=text]{padding:7px 9px;border:1px solid #C9C2B2;border-radius:5px;
+  font-family:var(--mono);font-size:.82rem;min-width:240px}
+button{padding:8px 14px;border:1px solid #C9C2B2;background:#F1EDE2;border-radius:5px;
+  font-size:.85rem;cursor:pointer}
+button:hover{background:#E7E1D1}
+button.primary{background:var(--brass);border-color:var(--brass);color:#1B2733;font-weight:600}
+button.primary:hover{background:#D6A54A}
+button:disabled{opacity:.45;cursor:default}
+.counts{margin-left:auto;font-size:.8rem;color:#4B5764;display:flex;gap:12px}
+.counts b{font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:baseline}
+main{padding:14px 22px;display:grid;grid-template-columns:1fr;gap:12px}
+.tablewrap{background:#fff;border:1px solid #DDD6C6;border-radius:8px;overflow:auto;max-height:56vh}
+table{border-collapse:collapse;width:100%;font-size:.83rem}
+th{position:sticky;top:0;background:#ECE8DE;text-align:left;padding:8px 10px;
+  border-bottom:1px solid #D5CDBB;font-size:.75rem;letter-spacing:.04em;white-space:nowrap}
+td{padding:6px 10px;border-bottom:1px solid #EFEBE1;vertical-align:top}
+tr.review td{background:var(--warn)}
+tr.copied td{background:var(--good)}
+tr.error td{background:var(--bad)}
+tr.online td{background:var(--info)}
+tr.skipped td{background:#E9E9E9;color:#8A93A0}
+tr.dup td{background:#EAD9F2}
+td[contenteditable]{cursor:text;min-width:60px}
+td[contenteditable]:focus{outline:2px solid var(--brass);background:#FFFDF4}
+td.dest{font-family:var(--mono);font-size:.72rem;color:#6B7684}
+.rowbtn{border:none;background:none;color:#A33;cursor:pointer;font-size:.85rem;padding:2px}
+.pager{display:flex;gap:8px;align-items:center;font-size:.82rem}
+.logwrap{background:var(--ink2);color:#C3CDD6;border-radius:8px;padding:10px 14px;
+  font-family:var(--mono);font-size:.76rem;max-height:170px;overflow:auto;white-space:pre-wrap}
+.progress{height:8px;background:#E3DECF;border-radius:4px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--brass);width:0;transition:width .3s}
+.note{font-size:.78rem;color:#7A6A3A;background:#F6EFD9;border:1px solid #E4D6A8;
+  border-radius:6px;padding:8px 12px}
+@media(max-width:800px){input[type=text]{min-width:150px}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 256 256" role="img" aria-label="Shelfwright logo"><rect width="256" height="256" rx="58" fill="#22313F"/><rect x="48" y="98" width="34" height="108" rx="4" fill="#8DA3B5"/><rect x="48" y="112" width="34" height="6" fill="#C2913A"/><rect x="48" y="180" width="34" height="6" fill="#C2913A"/><rect x="90" y="76" width="34" height="130" rx="4" fill="#F4F1EA"/><rect x="90" y="90" width="34" height="6" fill="#C2913A"/><rect x="90" y="180" width="34" height="6" fill="#C2913A"/><rect x="132" y="54" width="34" height="152" rx="4" fill="#8DA3B5"/><rect x="132" y="68" width="34" height="6" fill="#C2913A"/><rect x="132" y="180" width="34" height="6" fill="#C2913A"/><rect x="174" y="32" width="34" height="174" rx="4" fill="#F4F1EA"/><rect x="174" y="46" width="34" height="6" fill="#C2913A"/><rect x="174" y="180" width="34" height="6" fill="#C2913A"/><rect x="34" y="206" width="188" height="11" rx="5.5" fill="#C2913A"/></svg>
+  <h1>Shelfwright</h1>
+  <span class="sub">Scan &middot; Review &middot; Copy &mdash; running on your NAS &middot; v{{ version }}</span>
+</header>
+
+<div class="bar">
+  <label>Source <input type="text" id="source" value="{{ source }}"></label>
+  <button id="browseSrc" title="Pick a folder to scan - you can scan just one subfolder">Browse...</button>
+  <label>Destination <input type="text" id="dest" value="{{ dest }}"></label>
+  <button id="browseDst" title="Pick the output folder">Browse...</button>
+  <label>Structure
+    <select id="layout" title="How the output folders are laid out">
+      <option value="nested_series">Author \ Series \ Title</option>
+      <option value="nested_noseries">Author \ Title</option>
+      <option value="flat_ast">Author - Series - Title</option>
+      <option value="flat_at">Author - Title</option>
+      <option value="flat_t">Title only</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="audio" checked> Audiobooks</label>
+  <label><input type="checkbox" id="ebooks" checked> Ebooks</label>
+  <label><input type="checkbox" id="lookup"> Online lookup during scan</label>
+  <label title="Narrator, (Unabridged), format and year tags are always removed. Tick this to also remove EVERY other (...) or [...] from titles and series."><input type="checkbox" id="stripParens"> Strip all (...) from titles</label>
+  <label title="When a structured Author\Series\Book path and the embedded tags disagree, believe the folders (rows are marked 'tags differ'). Untick to believe the tags instead. Sidecar metadata.opf / metadata.json always win."><input type="checkbox" id="trustFolders" checked> Trust folder names over embedded tags</label>
+  <span style="font-size:.82rem;color:#4B5764;border-left:1px solid #DDD6C6;padding-left:10px" title="Ticked sources are used only when folders and filenames provided nothing - for libraries where that source was polluted by a bad import.">Use only as last resort:
+    <label><input type="checkbox" id="distrustOpf"> .opf</label>
+    <label><input type="checkbox" id="distrustJson"> metadata.json</label>
+    <label><input type="checkbox" id="distrustTags"> embedded tags</label>
+  </span>
+  <label title="Writes a metadata.opf file into each book folder so Calibre and Audiobookshelf pick up series info directly"><input type="checkbox" id="writeOpf" checked> Write metadata.opf</label>
+  <label title="Writes an Audiobookshelf-style metadata.json into each book folder"><input type="checkbox" id="writeJson" checked> Write metadata.json</label>
+  <label title="Writes the reviewed title/author/series/narrator into the tags of the COPIED audio files and epubs (originals are never touched). Fixes bad embedded data for good."><input type="checkbox" id="embedTags" checked> Fix embedded tags in copies</label>
+  <label title="Rename the parts of multi-file audiobooks to 'Title - 01', 'Title - 02'... (numbered in their original order). Off = keep original filenames."><input type="checkbox" id="renameParts"> Rename multi-part files</label>
+  <label title="Off: folders carry just the book title; the series position lives in the metadata (opf / json / tags), which Audiobookshelf and Calibre read. On: folders become '01 - Title'."><input type="checkbox" id="numberFolders"> Number folders by series position</label>
+  <button class="primary" id="btnScan">1. Scan</button>
+  <button class="primary" id="btnCopy">2. Copy Into New Structure</button>
+  <button id="btnStop" style="display:none;background:#D08B7E;border-color:#C07668;color:#fff">&#9632; Stop</button>
+</div>
+
+<div class="bar">
+  <input type="text" id="q" placeholder="Filter by author / series / title...">
+  <label>Show
+    <select id="statusFilter">
+      <option value="">everything</option>
+      <option value="review">needs review</option>
+      <option value="pending">not yet copied</option>
+      <option value="copied">copied</option>
+      <option value="dups">possible duplicates</option>
+      <option value="skipped">skipped</option>
+    </select>
+  </label>
+  <label title="How to resolve books found in more than one place">Duplicates
+    <select id="dupPolicy">
+      <option value="manual">decide manually (skip by hand)</option>
+      <option value="keep_best_format">keep best format (m4b &gt; flac &gt; mp3; epub &gt; azw3 &gt; mobi)</option>
+      <option value="keep_largest">keep largest (usually best quality)</option>
+      <option value="keep_newest">keep newest files</option>
+      <option value="keep_oldest">keep oldest files</option>
+      <option value="keep_fewest_files">keep fewest files (single-file over multi-part)</option>
+      <option value="keep_all">keep ALL - number the extra folders (2), (3)...</option>
+    </select>
+  </label>
+  <button id="btnDedupe" title="Skip the losers in every duplicate group according to the policy">Apply to duplicates</button>
+  <button id="btnLookupReview">Lookup all "needs review" online</button>
+  <button id="btnExport" title="Download the whole plan as a spreadsheet">Export CSV</button>
+  <span class="counts" id="counts"></span>
+</div>
+
+{% if not have_mutagen %}
+<main><div class="note">mutagen is not installed in this container, so audio tags can't be
+read (folder/filename detection still works). This shouldn't happen with the provided
+Dockerfile - rebuild the image.</div></main>
+{% endif %}
+
+<main>
+  <div class="bar" id="bulkbar" style="display:none;border:1px solid #E4D6A8;background:#F6EFD9;border-radius:6px">
+    <b id="bulkCount" style="font-size:.82rem"></b>
+    <input type="text" id="bulkAuthor" placeholder="Set author (blank = keep)">
+    <input type="text" id="bulkSeries" placeholder="Set series (blank = keep)">
+    <input type="text" id="bulkIdx" placeholder="#" style="min-width:60px;width:60px">
+    <button class="primary" id="btnBulk">Apply to checked</button>
+    <button id="btnSkipChecked">Skip checked</button>
+    <button id="btnUnskipChecked">Un-skip</button>
+    <button id="btnUncheck">Uncheck all</button>
+  </div>
+  <div class="progress"><i id="progressBar"></i></div>
+  <div id="eta" style="font-size:.78rem;color:#7A8590"></div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr>
+        <th><input type="checkbox" id="checkAll" title="Check all on this page"></th>
+        <th>Type</th><th>Author</th><th>Series</th><th>#</th><th>Title</th>
+        <th>Will be filed under</th><th>Source</th><th>Meta</th><th>Status</th><th></th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="11" style="color:#8A93A0">
+        Press Scan to read your library. Tip: click any Author / Series / # / Title cell
+        to edit it in place - changes save when you click away.</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <button id="prev">&larr; Prev</button>
+    <span id="pageinfo"></span>
+    <button id="next">Next &rarr;</button>
+    <label style="margin-left:auto">Rows per page
+      <select id="perPage">
+        <option>50</option><option>100</option><option selected>200</option>
+        <option>500</option><option>1000</option><option>2000</option>
+      </select>
+    </label>
+  </div>
+  <div class="logwrap" id="log"></div>
+</main>
+
+<div id="pickerOverlay" style="display:none;position:fixed;inset:0;background:rgba(27,39,51,.55);z-index:50">
+  <div style="background:#fff;max-width:520px;margin:8vh auto;border-radius:10px;padding:20px 22px;max-height:70vh;display:flex;flex-direction:column">
+    <h3 style="margin:0 0 4px;font-size:1rem">Choose a folder</h3>
+    <div id="pickerPath" style="font-family:var(--mono);font-size:.78rem;color:#6B7684;margin-bottom:10px;word-break:break-all"></div>
+    <div id="pickerList" style="overflow:auto;border:1px solid #DDD6C6;border-radius:6px;flex:1;min-height:180px"></div>
+    <div style="display:flex;gap:10px;margin-top:12px;justify-content:flex-end">
+      <button id="pickerCancel">Cancel</button>
+      <button class="primary" id="pickerSelect">Select this folder</button>
+    </div>
+  </div>
+</div>
+<script>
+let page=1, pages=1, logNext=0, busy=false, lastCounts={};
+const selected=new Set();                       // book ids checked on ANY page
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+             set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const perPageSaved=store.get("lo_perpage");
+const $=id=>{const el=document.getElementById(id); if(!el) console.error("Shelfwright UI: missing element #"+id); return el;};
+const esc=s=>(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function api(url, opts){
+  const r=await fetch(url, opts);
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){ alert(j.error||("Request failed: "+r.status)); throw new Error(j.error); }
+  return j;
+}
+
+function rowClass(b){
+  if(b.status==="copied") return "copied";
+  if(b.status==="skipped") return "skipped";
+  if(b.status.startsWith("ERROR")) return "error";
+  if(!b.author||!b.title) return "review";
+  if(b.dup) return "dup";
+  if(["Audible","Google Books","Open Library","online"].includes(b.meta)) return "online";
+  return "";
+}
+
+async function loadBooks(){
+  const q=encodeURIComponent($("q").value), st=$("statusFilter").value;
+  const d=await api(`/api/books?page=${page}&q=${q}&status=${st}&layout=${$("layout").value}&per_page=${$("perPage").value}&number_folders=${$("numberFolders").checked?1:0}`);
+  pages=d.pages;
+  $("pageinfo").textContent=`Page ${d.page} / ${d.pages} - ${d.total} book(s) shown`;
+  const tb=$("rows"); tb.innerHTML="";
+  for(const b of d.books){
+    const tr=document.createElement("tr");
+    tr.className=rowClass(b); tr.dataset.id=b.id;
+    tr.innerHTML=`<td><input type="checkbox" class="sel"${selected.has(b.id)?" checked":""}></td>`+
+      `<td>${b.kind}</td>`+
+      `<td contenteditable data-f="author">${esc(b.author)}</td>`+
+      `<td contenteditable data-f="series">${esc(b.series)}</td>`+
+      `<td contenteditable data-f="series_index">${esc(b.series_index)}</td>`+
+      `<td contenteditable data-f="title">${esc(b.title)}</td>`+
+      `<td class="dest">${esc(b.dest)}</td>`+
+      `<td class="dest">${esc(b.src)} (${b.files} file${b.files>1?"s":""})</td>`+
+      `<td>${esc(b.meta)}</td><td>${esc(b.status)}</td>`+
+      `<td style="white-space:nowrap"><button class="rowbtn skipbtn" title="Skip / un-skip (skipped books are never copied)">&#8856;</button>`+
+      `<button class="rowbtn" title="Remove from plan">&#10005;</button></td>`;
+    tb.appendChild(tr);
+  }
+  updateBulk();
+  if(!d.books.length) tb.innerHTML=`<tr><td colspan="11" style="color:#8A93A0">No books match.</td></tr>`;
+}
+
+document.addEventListener("focusout", async e=>{
+  const td=e.target.closest("td[contenteditable]"); if(!td) return;
+  const tr=td.closest("tr"), id=tr.dataset.id;
+  const b=await api(`/api/book/${id}`,{method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({[td.dataset.f]:td.textContent.trim()})});
+  tr.className=rowClass(b);
+  tr.querySelector("td.dest").textContent=b.dest;
+  tr.children[9].textContent=b.status;
+});
+document.addEventListener("click", async e=>{
+  if(e.target.classList.contains("skipbtn")){
+    const tr=e.target.closest("tr");
+    const b=await api(`/api/book/${tr.dataset.id}/skip`,{method:"POST"});
+    tr.className=rowClass(b); tr.children[9].textContent=b.status;
+    return;
+  }
+  if(e.target.classList.contains("rowbtn")){
+    const tr=e.target.closest("tr");
+    await api(`/api/book/${tr.dataset.id}`,{method:"DELETE"});
+    selected.delete(+tr.dataset.id); tr.remove(); updateBulk();
+  }
+});
+
+// ------- folder picker -------
+let pickerTarget=null, pickerCur="/";
+async function pickerLoad(path){
+  const d=await api("/api/browse?path="+encodeURIComponent(path));
+  pickerCur=d.path;
+  $("pickerPath").textContent=d.path;
+  const list=$("pickerList"); list.innerHTML="";
+  const mk=(label,go)=>{
+    const div=document.createElement("div");
+    div.textContent=label;
+    div.style.cssText="padding:7px 12px;cursor:pointer;border-bottom:1px solid #EFEBE1;font-size:.85rem";
+    div.onmouseenter=()=>div.style.background="#F6F2E8";
+    div.onmouseleave=()=>div.style.background="";
+    div.onclick=()=>pickerLoad(go);
+    list.appendChild(div);
+  };
+  if(d.parent!==null&&d.parent!==undefined) mk("\u2B06 .. (up)", d.parent);
+  for(const dir of d.dirs){
+    let go;
+    if(d.path==="My Computer") go=dir;                       // "C:\\"
+    else if(d.path==="/") go="/"+dir;
+    else go=d.path.replace(/[\\/]$/,"")+(d.path.includes("\\")||/^[A-Za-z]:/.test(d.path)?"\\":"/")+dir;
+    mk("\uD83D\uDCC1 "+dir, go);
+  }
+  if(!d.dirs.length){
+    const e=document.createElement("div");
+    e.textContent="(no subfolders)";
+    e.style.cssText="padding:10px 12px;color:#98A2AE;font-size:.82rem";
+    list.appendChild(e);
+  }
+}
+function openPicker(inputId){
+  pickerTarget=inputId;
+  $("pickerOverlay").style.display="block";
+  pickerLoad($(inputId).value||"/");
+}
+$("browseSrc").onclick=()=>openPicker("source");
+$("browseDst").onclick=()=>openPicker("dest");
+$("pickerCancel").onclick=()=>{$("pickerOverlay").style.display="none";};
+$("pickerSelect").onclick=()=>{
+  $(pickerTarget).value=pickerCur;
+  $("pickerOverlay").style.display="none";
+  if(pickerTarget==="dest"||pickerTarget==="source") loadBooks();
+};
+
+$("btnStop").onclick=async()=>{await api("/api/cancel",{method:"POST"});};
+$("layout").onchange=()=>{loadBooks();};
+$("numberFolders").onchange=()=>{store.set("lo_numfold",$("numberFolders").checked?"1":"0");loadBooks();};
+if(store.get("lo_numfold")==="1") $("numberFolders").checked=true;
+
+function checkedIds(){ return [...selected]; }
+function updateBulk(){
+  const n=selected.size, onPage=document.querySelectorAll(".sel:checked").length;
+  $("bulkbar").style.display=n?"flex":"none";
+  $("bulkCount").textContent=n+" checked"+(n>onPage?" (across pages)":"")+":";
+  $("checkAll").checked = onPage>0 && onPage===document.querySelectorAll(".sel").length;
+}
+document.addEventListener("change",e=>{
+  if(e.target.classList.contains("sel")){
+    const id=+e.target.closest("tr").dataset.id;
+    e.target.checked?selected.add(id):selected.delete(id);
+    updateBulk();
+  }
+  if(e.target.id==="checkAll"){
+    document.querySelectorAll(".sel").forEach(cb=>{
+      cb.checked=e.target.checked;
+      const id=+cb.closest("tr").dataset.id;
+      e.target.checked?selected.add(id):selected.delete(id);
+    });
+    updateBulk();
+  }
+});
+$("btnUncheck").onclick=()=>{
+  selected.clear();
+  document.querySelectorAll(".sel,#checkAll").forEach(cb=>cb.checked=false);updateBulk();
+};
+$("perPage").onchange=()=>{store.set("lo_perpage",$("perPage").value);page=1;loadBooks();};
+if(perPageSaved) $("perPage").value=perPageSaved;
+$("btnBulk").onclick=async()=>{
+  const fields={};
+  if($("bulkAuthor").value.trim()) fields.author=$("bulkAuthor").value.trim();
+  if($("bulkSeries").value.trim()) fields.series=$("bulkSeries").value.trim();
+  if($("bulkIdx").value.trim()) fields.series_index=$("bulkIdx").value.trim();
+  await api("/api/bulk",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({ids:checkedIds(),fields})});
+  $("bulkAuthor").value=$("bulkSeries").value=$("bulkIdx").value="";
+  selected.clear(); loadBooks();
+};
+$("btnExport").onclick=()=>{window.location="/api/export.csv";};
+$("btnDedupe").onclick=async()=>{
+  const policy=$("dupPolicy").value;
+  if(policy==="manual"){alert("Pick a policy first, or skip duplicates by hand using the 'possible duplicates' filter.");return;}
+  if(policy==="keep_all"){alert("Keep ALL selected: nothing is skipped. At copy time, extra copies of a book get numbered folders like 'Title (2)'.");return;}
+  const r=await api("/api/dedupe",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({policy})});
+  alert(`${r.groups} duplicate group(s) resolved - ${r.skipped} book(s) skipped. Keepers stay in the plan; check the 'skipped' filter to review.`);
+  loadBooks();
+};
+$("btnSkipChecked").onclick=async()=>{
+  await api("/api/bulk",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({ids:checkedIds(),action:"skip"})});selected.clear();loadBooks();};
+$("btnUnskipChecked").onclick=async()=>{
+  await api("/api/bulk",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({ids:checkedIds(),action:"unskip"})});selected.clear();loadBooks();};
+
+$("btnScan").onclick=async()=>{
+  selected.clear(); updateBulk();
+  await api("/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({source:$("source").value,audio:$("audio").checked,
+      ebooks:$("ebooks").checked,lookup:$("lookup").checked,
+      strip_parens:$("stripParens").checked,trust_folders:$("trustFolders").checked,
+      distrust_json:$("distrustJson").checked,distrust_opf:$("distrustOpf").checked,
+      distrust_tags:$("distrustTags").checked})});
+};
+$("btnCopy").onclick=async()=>{
+  let msg="Copy all not-yet-copied books into "+$("dest").value+
+      "?\n\nOriginals are never modified. Skipped books are left out.";
+  if(lastCounts.dups) msg+="\n\nNote: "+lastCounts.dups+" possible duplicates detected - "+
+      "use the 'possible duplicates' filter to review or skip them first.";
+  if(!confirm(msg)) return;
+  const body={dest:$("dest").value,source:$("source").value,
+              write_opf:$("writeOpf").checked,layout:$("layout").value,
+              rename_parts:$("renameParts").checked,dup_policy:$("dupPolicy").value,
+              write_json:$("writeJson").checked,embed:$("embedTags").checked,
+              number_folders:$("numberFolders").checked};
+  const r=await fetch("/api/copy",{method:"POST",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(r.status===507){
+    const j=await r.json();
+    if(confirm(j.error+"\n\nTry the copy anyway?")){
+      body.force=true;
+      await api("/api/copy",{method:"POST",
+        headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    }
+  } else if(!r.ok){
+    const j=await r.json().catch(()=>({}));alert(j.error||("Request failed: "+r.status));
+  }
+};
+$("btnLookupReview").onclick=async()=>{
+  await api("/api/lookup",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({all_review:true})});
+};
+$("q").oninput=()=>{page=1;loadBooks();};
+$("statusFilter").onchange=()=>{page=1;loadBooks();};
+$("prev").onclick=()=>{if(page>1){page--;loadBooks();}};
+$("next").onclick=()=>{if(page<pages){page++;loadBooks();}};
+
+async function poll(){
+  try{
+    const s=await api(`/api/state?log_since=${logNext}`);
+    logNext=s.log_next;
+    if(s.log.length){
+      const el=$("log");
+      el.textContent+=s.log.join("\n")+"\n";
+      el.scrollTop=el.scrollHeight;
+    }
+    const [cur,total]=s.progress;
+    $("progressBar").style.width=(total?100*cur/total:(s.busy?30:0))+"%";
+    lastCounts=s.counts;
+    $("counts").innerHTML=
+      `<span><b>${s.counts.total}</b> books</span>`+
+      `<span><i class="dot" style="background:var(--warn)"></i>${s.counts.review} review</span>`+
+      `<span><i class="dot" style="background:var(--good)"></i>${s.counts.copied} copied</span>`+
+      (s.counts.dups?`<span><i class="dot" style="background:#EAD9F2"></i>${s.counts.dups} possible dups</span>`:"")+
+      (s.counts.skipped?`<span><i class="dot" style="background:#E9E9E9"></i>${s.counts.skipped} skipped</span>`:"")+
+      (s.counts.error?`<span><i class="dot" style="background:var(--bad)"></i>${s.counts.error} errors</span>`:"");
+    // ETA
+    const [c,t]=s.progress;
+    if(s.busy&&t>0&&c>3&&s.elapsed>5){
+      const rem=(s.elapsed/c)*(t-c), m=Math.floor(rem/60);
+      $("eta").textContent=`${s.task}: ${c} / ${t} - about ${m>0?m+" min":Math.ceil(rem)+" sec"} remaining`;
+    } else $("eta").textContent=s.busy?s.task+"...":"";
+    for(const b of [document.getElementById("btnScan"),document.getElementById("btnCopy"),
+                    document.getElementById("btnLookupReview")]) b.disabled=s.busy;
+    $("btnStop").style.display=s.busy?"inline-block":"none";
+    if(busy && !s.busy){ loadBooks(); }   // task just finished -> refresh table
+    busy=s.busy;
+  }catch(e){}
+  setTimeout(poll, 1200);
+}
+poll(); loadBooks();
+</script>
+</body>
+</html>

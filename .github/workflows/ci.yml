@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: pip install flask mutagen waitress
+
+      - name: Byte-compile both editions
+        run: |
+          python -m py_compile docker/core.py docker/app.py
+          python -m py_compile windows/core.py windows/app.py
+          python -m py_compile windows/Shelfwright.pyw
+
+      - name: Run smoke test
+        run: python tests/test_smoke.py
+
+      - name: Validate docker-compose files
+        run: |
+          pip install pyyaml
+          python -c "
+          import yaml
+          for f in ['docker/docker-compose.yml', 'docker/docker-compose.host.yml', 'docker/docker-compose.build.yml', 'docker/portainer-stack.yml']:
+              d = yaml.safe_load(open(f))
+              assert 'services' in d and 'shelfwright' in d['services'], f
+              print(f, 'OK')
+          "

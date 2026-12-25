@@ -1,0 +1,30 @@
+# ============================================================
+# SHELFWRIGHT - stack / compose file (v1.3)
+# Works pasted into Portainer as a Stack, or via SSH:
+#     sudo docker compose up -d
+#
+# ASUSTOR NOTE: Docker on Asustor resolves host paths under
+# /share/, and share names are CASE-SENSITIVE. Use the exact
+# names shown by:  ls /share
+# Never use /volume1-style paths here.
+#
+# Paths below are pre-filled for this NAS - adjust if needed:
+#   1. app folder  = where app.py / core.py / templates live
+#   2. source      = your messy library (read-only, never touched)
+#   3. dest        = output folder for the clean structure
+# ============================================================
+services:
+  shelfwright:
+    image: python:3.12-slim
+    container_name: shelfwright
+    working_dir: /app
+    command: sh -c "pip install --no-cache-dir flask mutagen waitress && python app.py"
+    ports:
+      - "8765:8765"
+    volumes:
+      - /path/to/shelfwright/docker:/app            # 1. app files
+      - /path/to/your/messy-library:/source:ro            # 2. messy library (read-only)
+      - /path/to/your/clean-output:/dest                     # 3. clean output
+    environment:
+      - PORT=8765
+    restart: unless-stopped

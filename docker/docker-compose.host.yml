@@ -1,0 +1,28 @@
+# ============================================================
+# HOST-NETWORKING VARIANT
+# Use this when the app runs but http://NAS-IP:8765 is
+# unreachable while `curl http://localhost:8765` works on the
+# NAS (Docker's port NAT misbehaving - common on NAS with many
+# container networks).
+#
+#   sudo docker rm -f shelfwright
+#   sudo docker compose -f docker-compose.host.yml up -d
+#
+# Requires port 8765 free on the NAS itself; if logs say
+# "address already in use", change PORT below (e.g. 8766).
+# Edit the three volume paths exactly as in docker-compose.yml.
+# ============================================================
+services:
+  shelfwright:
+    image: python:3.12-slim
+    container_name: shelfwright
+    network_mode: host
+    working_dir: /app
+    command: sh -c "pip install --no-cache-dir flask mutagen waitress && python app.py"
+    volumes:
+      - /path/to/shelfwright/docker:/app            # 1. app files
+      - /path/to/your/messy-library:/source:ro            # 2. messy library (read-only)
+      - /path/to/your/clean-output:/dest                     # 3. clean output
+    environment:
+      - PORT=8765
+    restart: unless-stopped
