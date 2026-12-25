@@ -12,7 +12,7 @@
   <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-1B2733">
   <img alt="Docker ready" src="https://img.shields.io/badge/docker-ready-1B2733">
   <img alt="Windows" src="https://img.shields.io/badge/windows-supported-1B2733">
-  <img alt="Version 1.12.2" src="https://img.shields.io/badge/version-1.12.2-C2913A">
+  <img alt="Version 1.12.3" src="https://img.shields.io/badge/version-1.12.3-C2913A">
 </p>
 
 > *Formerly “Library Organizer.”* Same app — new name, new icon.

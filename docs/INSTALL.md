@@ -75,6 +75,14 @@ path looks like, e.g. `/share/YourShare/Audiobooks`)
 > `failed to read dockerfile: no such file or directory`. The normal
 > compose needs no build step at all.
 
+## Method A3 — Portainer stack with the published Docker image (simplest)
+
+Once the image is published (see `docs/GITHUB_SETUP.md`), the stack is just the
+image plus your two folders: paste
+[`docker/portainer-stack-image.yml`](../docker/portainer-stack-image.yml) into
+Portainer, set `SOURCE_PATH` and `DEST_PATH` (and optionally `PORT`), deploy, and
+open `http://<NAS-IP>:8765`. Update with *Update the stack → Re-pull image*.
+
 ## Method A2 — Portainer stack that loads the app from GitHub
 
 No files to copy to the NAS: the container downloads Shelfwright from this
@@ -87,7 +95,7 @@ repository every time it starts.
    - `SOURCE_PATH` = your messy library, e.g. `/share/YourShare/Audiobooks-messy`
    - `DEST_PATH` = the clean output folder
    - optional `SHELFWRIGHT_REF` = `main` (always latest, the default) or a
-     release tag such as `v1.12.2` to pin a version
+     release tag such as `v1.12.3` to pin a version
    - optional `SHELFWRIGHT_REPO` = `owner/repo` if you run a fork
 4. **Deploy the stack**, then open `http://<NAS-IP>:8765`.
 
@@ -136,7 +144,7 @@ Shelfwright web UI on http://0.0.0.0:8765
 Open `http://NAS-IP:8765` (your NAS's **LAN** IP — not the 172.x /
 192.168.112.x addresses in the logs; those are Docker-internal). Check:
 
-1. The header shows the version (e.g. **v1.12.2**) — confirms the mounted app
+1. The header shows the version (e.g. **v1.12.3**) — confirms the mounted app
    files are the ones running.
 2. The log pane at the bottom shows the mount report:
 

@@ -1,0 +1,26 @@
+# ============================================================
+# SHELFWRIGHT - Portainer stack using the published Docker image
+#   ghcr.io/gmwestrup/shelfwright:latest
+# Paste into Portainer: Stacks > Add stack > Web editor.
+# No app files, no pip install - the image already contains everything.
+#
+# Set under "Environment variables" (or replace the ${...} values):
+#   SOURCE_PATH   your messy library (read-only, never touched)
+#   DEST_PATH     output for the clean library
+#   PORT          optional, default 8765
+# Pin a version by changing :latest to e.g. :1.12.3
+# To update: Stacks > shelfwright > Update the stack, with
+# "Re-pull image" switched on.
+# The web page has NO login - LAN only, never port-forward.
+# ============================================================
+services:
+  shelfwright:
+    image: ghcr.io/gmwestrup/shelfwright:latest
+    container_name: shelfwright
+    network_mode: host
+    volumes:
+      - ${SOURCE_PATH:?Set SOURCE_PATH to your messy library folder}:/source:ro
+      - ${DEST_PATH:?Set DEST_PATH to the clean output folder}:/dest
+    environment:
+      - PORT=${PORT:-8765}
+    restart: unless-stopped

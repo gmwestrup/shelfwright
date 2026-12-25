@@ -6,7 +6,7 @@ You have a complete, ready-to-commit project folder. To publish it:
 cd shelfwright          # this folder
 git init
 git add .
-git commit -m "Shelfwright v1.12.2"
+git commit -m "Shelfwright v1.12.3"
 ```
 
 Then on GitHub: **New repository** → don't initialize with a README
@@ -33,10 +33,10 @@ git push -u origin main
    `calibre`, `self-hosted`, `docker`, `nas`.
    **Social preview image:** Settings → General → *Social preview* → upload
    `docs/brand/social-banner.png` (1280x640) so links to the repo show the logo.
-3. **A release.** Tag `v1.12.2` (Releases → Draft a new release; paste in
-   `docs/RELEASE_NOTES_v1.12.2.md` as the description) and
+3. **A release.** Tag `v1.12.3` (Releases → Draft a new release; paste in
+   `docs/RELEASE_NOTES_v1.12.3.md` as the description) and
    attach the two zips you already share from your blog
-   (`shelfwright-docker-v1.12.2.zip`, `shelfwright-windows-v1.12.2.zip`) as
+   (`shelfwright-docker-v1.12.3.zip`, `shelfwright-windows-v1.12.3.zip`) as
    release assets — that gives people a stable download link separate
    from "clone the whole repo."
 4. Update the two download buttons on `george-westrup.com/organizer` to
@@ -50,3 +50,17 @@ git push -u origin main
 git config --global user.name  "George Westrup"
 git config --global user.email "you@example.com"
 ```
+
+## Publishing the Docker image (GHCR)
+
+The workflow `.github/workflows/docker-publish.yml` builds and publishes
+`ghcr.io/<you>/shelfwright` for you:
+
+1. Commit and push the workflow to `main` (GitHub Desktop → Push origin). The
+   run shows under the repo's **Actions** tab (takes a few minutes).
+   You can also start it by hand: Actions → *Publish Docker image* → Run workflow.
+2. Open your GitHub profile → **Packages** → `shelfwright` → **Package settings** →
+   **Change package visibility → Public**. New packages are private by default,
+   and a NAS can't pull a private one without a login.
+3. Deploy `docker/portainer-stack-image.yml` in Portainer. Tag a release
+   (`v1.12.3`) to also get a pinned `:1.12.3` image.

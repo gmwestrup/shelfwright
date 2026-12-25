@@ -11,7 +11,7 @@
 #   SOURCE_PATH  your messy library   (read-only, never touched)
 #   DEST_PATH    output for the clean library
 #   SHELFWRIGHT_REF   optional - branch or tag to run.
-#                     "main" = always the latest, "v1.12.2" = pinned.
+#                     "main" = always the latest, "v1.12.3" = pinned.
 #
 # ASUSTOR: host paths live under /share/ and are CASE-SENSITIVE,
 # e.g. /share/Volume10/Audiobooks-messy  (see:  ls /share)

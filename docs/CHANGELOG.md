@@ -4,6 +4,15 @@ All notable changes to Library Organizer, newest first. Both editions
 (Windows and Docker/NAS) ship the same `core.py` / `app.py` / templates,
 so every entry applies to both unless noted.
 
+## v1.12.3 — published Docker image (GHCR)
+
+- New GitHub Action (`.github/workflows/docker-publish.yml`) builds the image for
+  amd64 and arm64 and publishes `ghcr.io/<owner>/shelfwright` (`latest` on every
+  push to main, plus `1.12.3`-style tags for `v*` releases).
+- New `docker/portainer-stack-image.yml`: the simplest stack - just the image, your
+  two folders and a port. No app files to copy, nothing downloaded at start.
+- No app behavior changes.
+
 ## v1.12.2 — Portainer stack that loads from GitHub
 
 - New `docker/portainer-stack-from-github.yml`: a Portainer web-editor stack that
