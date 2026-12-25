@@ -116,7 +116,7 @@ Shelfwright web UI on http://0.0.0.0:8765
 Open `http://NAS-IP:8765` (your NAS's **LAN** IP — not the 172.x /
 192.168.112.x addresses in the logs; those are Docker-internal). Check:
 
-1. The header shows the version (e.g. **v1.12.0**) — confirms the mounted app
+1. The header shows the version (e.g. **v1.12.1**) — confirms the mounted app
    files are the ones running.
 2. The log pane at the bottom shows the mount report:
 

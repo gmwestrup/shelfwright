@@ -373,6 +373,7 @@ $("btnScan").onclick=async()=>{
       strip_parens:$("stripParens").checked,trust_folders:$("trustFolders").checked,
       distrust_json:$("distrustJson").checked,distrust_opf:$("distrustOpf").checked,
       distrust_tags:$("distrustTags").checked})});
+  busy=true;   // so the next poll sees busy->idle and refreshes the table, even if the scan finished in under one poll
 };
 $("btnCopy").onclick=async()=>{
   let msg="Copy all not-yet-copied books into "+$("dest").value+
@@ -387,12 +388,14 @@ $("btnCopy").onclick=async()=>{
               number_folders:$("numberFolders").checked};
   const r=await fetch("/api/copy",{method:"POST",
     headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(r.ok) busy=true;   // see btnScan
   if(r.status===507){
     const j=await r.json();
     if(confirm(j.error+"\n\nTry the copy anyway?")){
       body.force=true;
       await api("/api/copy",{method:"POST",
         headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      busy=true;
     }
   } else if(!r.ok){
     const j=await r.json().catch(()=>({}));alert(j.error||("Request failed: "+r.status));
@@ -401,6 +404,7 @@ $("btnCopy").onclick=async()=>{
 $("btnLookupReview").onclick=async()=>{
   await api("/api/lookup",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({all_review:true})});
+  busy=true;
 };
 $("q").oninput=()=>{page=1;loadBooks();};
 $("statusFilter").onchange=()=>{page=1;loadBooks();};

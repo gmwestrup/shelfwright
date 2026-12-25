@@ -1,2 +1,5 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+*.bat text eol=crlf
+*.pyw text eol=lf
+*.png binary
+*.ico binary

@@ -4,6 +4,17 @@ All notable changes to Library Organizer, newest first. Both editions
 (Windows and Docker/NAS) ship the same `core.py` / `app.py` / templates,
 so every entry applies to both unless noted.
 
+## v1.12.1 — repo polish and a table-refresh fix
+
+- **Fix:** after clicking Scan, Copy or Lookup on a very small library, the
+  table could stay empty ("No books match") until you reloaded the page,
+  because the scan finished faster than the page's 1.2-second status poll.
+  The page now always refreshes the table when a task ends.
+- Real screenshots (review screen and after-copy) replace the mock-up in the README.
+- New: README badges, example output tree, "Run from source" and "Known
+  limitations" sections, `requirements.txt`, `SECURITY.md`, issue and pull-request
+  templates, `.gitattributes`.
+
 ## v1.12.0 — renamed to Shelfwright
 
 - The app is now **Shelfwright** (formerly "Library Organizer"), so the name

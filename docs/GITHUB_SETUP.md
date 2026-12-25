@@ -6,7 +6,7 @@ You have a complete, ready-to-commit project folder. To publish it:
 cd shelfwright          # this folder
 git init
 git add .
-git commit -m "Shelfwright v1.12.0"
+git commit -m "Shelfwright v1.12.1"
 ```
 
 Then on GitHub: **New repository** → don't initialize with a README
@@ -31,9 +31,12 @@ git push -u origin main
    messy audiobook & ebook libraries into clean Author/Series/Title
    folders for Audiobookshelf and Calibre" with topics `audiobookshelf`,
    `calibre`, `self-hosted`, `docker`, `nas`.
-3. **A release.** Tag `v1.12.0` (Releases → Draft a new release) and
+   **Social preview image:** Settings → General → *Social preview* → upload
+   `docs/brand/social-banner.png` (1280x640) so links to the repo show the logo.
+3. **A release.** Tag `v1.12.1` (Releases → Draft a new release; paste in
+   `docs/RELEASE_NOTES_v1.12.1.md` as the description) and
    attach the two zips you already share from your blog
-   (`shelfwright-docker-v1.12.0.zip`, `shelfwright-windows-v1.12.0.zip`) as
+   (`shelfwright-docker-v1.12.1.zip`, `shelfwright-windows-v1.12.1.zip`) as
    release assets — that gives people a stable download link separate
    from "clone the whole repo."
 4. Update the two download buttons on `george-westrup.com/organizer` to
