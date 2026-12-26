@@ -7,7 +7,7 @@ name: Release
 #     2. builds shelfwright-{docker,windows,github}-vX.Y.Z.zip,
 #     3. creates the GitHub Release + tag vX.Y.Z with the zips attached,
 #     4. starts the Docker image publish for that tag (ghcr.io/<owner>/shelfwright:X.Y.Z).
-#   If release vX.Y.Z already exists, nothing happens - so ordinary pushes are safe.
+#   If a RELEASE vX.Y.Z already exists, nothing happens (a lone tag does not count) - so ordinary pushes are safe.
 #   Run it by hand any time from the Actions tab (Release -> Run workflow).
 
 on:
@@ -16,6 +16,7 @@ on:
     paths:
       - "docker/app.py"
       - "windows/app.py"
+      - ".github/workflows/release.yml"
   workflow_dispatch:
 
 permissions:
@@ -49,7 +50,9 @@ jobs:
             echo "::error::VERSION '$D' is not X.Y.Z"; exit 1
           fi
           echo "version=$D" >> "$GITHUB_OUTPUT"
-          if gh release view "v$D" >/dev/null 2>&1 || git rev-parse -q --verify "refs/tags/v$D" >/dev/null; then
+          # Only an existing RELEASE stops us. A bare tag (for example one GitHub Desktop
+          # pushed) does not: gh release create simply attaches the release to that tag.
+          if gh release view "v$D" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
             echo "Release v$D already exists - nothing to do."
           else
@@ -72,18 +75,20 @@ jobs:
         if: steps.v.outputs.exists == 'false'
         run: |
           V="${{ steps.v.outputs.version }}"
-          mkdir -p dist work
+          mkdir -p dist work/docker work/windows
+          # Every zip opens into a plain "shelfwright" folder (no version in the folder name;
+          # the version lives in the zip's file name).
           # Docker / NAS edition
-          D="work/shelfwright-docker-v$V"; mkdir -p "$D"
-          cp -r docker/. "$D"/ ; cp docs/INSTALL.md docs/CHANGELOG.md "$D"/
+          mkdir work/docker/shelfwright
+          cp -r docker/. work/docker/shelfwright/ ; cp docs/INSTALL.md docs/CHANGELOG.md work/docker/shelfwright/
           # Windows edition
-          W="work/shelfwright-windows-v$V"; mkdir -p "$W"
-          cp -r windows/. "$W"/ ; cp docs/CHANGELOG.md "$W"/
+          mkdir work/windows/shelfwright
+          cp -r windows/. work/windows/shelfwright/ ; cp docs/CHANGELOG.md work/windows/shelfwright/
           find work -name "__pycache__" -type d -prune -exec rm -rf {} +
-          (cd work && zip -qr "../dist/shelfwright-docker-v$V.zip"  "shelfwright-docker-v$V")
-          (cd work && zip -qr "../dist/shelfwright-windows-v$V.zip" "shelfwright-windows-v$V")
+          (cd work/docker  && zip -qr "../../dist/shelfwright-docker-v$V.zip"  shelfwright)
+          (cd work/windows && zip -qr "../../dist/shelfwright-windows-v$V.zip" shelfwright)
           # Whole repository (no .git folder)
-          git archive --format=zip --prefix="shelfwright-v$V/" -o "dist/shelfwright-github-v$V.zip" HEAD
+          git archive --format=zip --prefix="shelfwright/" -o "dist/shelfwright-github-v$V.zip" HEAD
           ls -l dist
 
       - name: Write the release notes
