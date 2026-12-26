@@ -40,7 +40,7 @@ Docker needs the path **as the NAS's Docker daemon sees it**, and it is
 * **Asustor:** every shared folder lives under `/share/<ShareName>`,
   regardless of which physical volume holds it. Run `ls /share` and copy the
   spelling exactly. `/share/YourShare/Audiobooks` works;
-  `/volume10/Audiobooks` fails with
+  `/volume1/Audiobooks` fails with
   `error while creating mount source path ... operation not permitted`.
 * **Synology:** use `/volume1/<ShareName>` style paths.
 * **QNAP:** use `/share/<ShareName>` style paths.
@@ -95,7 +95,7 @@ repository every time it starts.
    - `SOURCE_PATH` = your messy library, e.g. `/share/YourShare/Audiobooks-messy`
    - `DEST_PATH` = the clean output folder
    - optional `SHELFWRIGHT_REF` = `main` (always latest, the default) or a
-     release tag such as `v1.12.3` to pin a version
+     release tag such as `v1.12.4` to pin a version
    - optional `SHELFWRIGHT_REPO` = `owner/repo` if you run a fork
 4. **Deploy the stack**, then open `http://<NAS-IP>:8765`.
 
@@ -141,10 +141,10 @@ In `docker logs` you should see the package install finish, then:
 Shelfwright web UI on http://0.0.0.0:8765
 ```
 
-Open `http://NAS-IP:8765` (your NAS's **LAN** IP — not the 172.x /
-192.168.112.x addresses in the logs; those are Docker-internal). Check:
+Open `http://NAS-IP:8765` (your NAS's **LAN** IP — not the 172.x or
+192.168.x addresses in the logs; those are Docker-internal). Check:
 
-1. The header shows the version (e.g. **v1.12.3**) — confirms the mounted app
+1. The header shows the version (e.g. **v1.12.4**) — confirms the mounted app
    files are the ones running.
 2. The log pane at the bottom shows the mount report:
 

@@ -4,6 +4,11 @@ All notable changes to Library Organizer, newest first. Both editions
 (Windows and Docker/NAS) ship the same `core.py` / `app.py` / templates,
 so every entry applies to both unless noted.
 
+## v1.12.4 — privacy pass
+
+- Removed the last site-specific NAS share name from example comments and docs; examples
+  now use generic placeholders only. No code changes.
+
 ## v1.12.3 — published Docker image (GHCR)
 
 - New GitHub Action (`.github/workflows/docker-publish.yml`) builds the image for

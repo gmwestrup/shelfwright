@@ -11,10 +11,10 @@
 #   SOURCE_PATH  your messy library   (read-only, never touched)
 #   DEST_PATH    output for the clean library
 #   SHELFWRIGHT_REF   optional - branch or tag to run.
-#                     "main" = always the latest, "v1.12.3" = pinned.
+#                     "main" = always the latest, "v1.12.4" = pinned.
 #
 # ASUSTOR: host paths live under /share/ and are CASE-SENSITIVE,
-# e.g. /share/Volume10/Audiobooks-messy  (see:  ls /share)
+# e.g. /share/YourShare/Audiobooks-messy  (see:  ls /share)
 #
 # Network: host mode (no port mapping; the app listens on 8765 of
 # the NAS itself). If port 8765 is taken, add  - PORT=8766  below.
