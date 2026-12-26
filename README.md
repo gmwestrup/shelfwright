@@ -12,7 +12,7 @@
   <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-1B2733">
   <img alt="Docker ready" src="https://img.shields.io/badge/docker-ready-1B2733">
   <img alt="Windows" src="https://img.shields.io/badge/windows-supported-1B2733">
-  <img alt="Version 1.12.4" src="https://img.shields.io/badge/version-1.12.4-C2913A">
+  <img alt="Version 1.13.0" src="https://img.shields.io/badge/version-1.13.0-C2913A">
 </p>
 
 > *Formerly “Library Organizer.”* Same app — new name, new icon.
@@ -145,6 +145,12 @@ Audiobookshelf-style `metadata.json`, and the embedded tags of the copied
 audio/epub files (originals are never touched).
 
 See [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for the full version history.
+
+### Make it yours
+
+The **🎨 Colors** button in the header switches between 8 built-in themes (including a
+dark *Midnight* and a *High contrast* theme) or lets you pick your own header, background,
+panel, text and accent colors. It's remembered in your browser; *Reset to default* undoes it.
 
 ## Quick start
 

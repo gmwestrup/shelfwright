@@ -43,3 +43,14 @@ jobs:
               assert 'services' in d and 'shelfwright' in d['services'], f
               print(f, 'OK')
           "
+
+      - name: Validate workflow files and version consistency
+        run: |
+          python -c "
+          import yaml, glob, re
+          for f in glob.glob('.github/workflows/*.yml'):
+              yaml.safe_load(open(f)); print(f, 'OK')
+          v = lambda p: re.search(r'^VERSION = \"([^\"]+)\"', open(p).read(), re.M).group(1)
+          assert v('docker/app.py') == v('windows/app.py'), 'docker and windows VERSION differ'
+          print('version', v('docker/app.py'), 'matches in both editions')
+          "

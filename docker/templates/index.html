@@ -6,64 +6,166 @@
 <title>Shelfwright</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Crect width=%22256%22 height=%22256%22 rx=%2258%22 fill=%22%2322313F%22/%3E%3Crect x=%2248%22 y=%2298%22 width=%2234%22 height=%22108%22 rx=%224%22 fill=%22%238DA3B5%22/%3E%3Crect x=%2248%22 y=%22112%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%2248%22 y=%22180%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%2290%22 y=%2276%22 width=%2234%22 height=%22130%22 rx=%224%22 fill=%22%23F4F1EA%22/%3E%3Crect x=%2290%22 y=%2290%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%2290%22 y=%22180%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%22132%22 y=%2254%22 width=%2234%22 height=%22152%22 rx=%224%22 fill=%22%238DA3B5%22/%3E%3Crect x=%22132%22 y=%2268%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%22132%22 y=%22180%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%22174%22 y=%2232%22 width=%2234%22 height=%22174%22 rx=%224%22 fill=%22%23F4F1EA%22/%3E%3Crect x=%22174%22 y=%2246%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%22174%22 y=%22180%22 width=%2234%22 height=%226%22 fill=%22%23C2913A%22/%3E%3Crect x=%2234%22 y=%22206%22 width=%22188%22 height=%2211%22 rx=%225.5%22 fill=%22%23C2913A%22/%3E%3C/svg%3E">
 <style>
-:root{--ink:#1B2733;--ink2:#22313F;--paper:#F4F1EA;--brass:#C2913A;--steel:#8DA3B5;
-  --good:#D9F2D9;--warn:#FFE9C9;--bad:#F6D0D0;--info:#CCE4F7;
+:root{
+  /* THEME VARIABLES - the defaults below are the original Shelfwright look.
+     The Colors button (top right) overrides them and remembers your choice. */
+  --head:#1B2733;--headtext:#E9EDF1;--bg:#F4F1EA;--panel:#fff;--panel2:#ECE8DE;
+  --line:#DDD6C6;--line2:#C9C2B2;--rowline:#EFEBE1;--text:#2B3540;--muted:#4B5764;
+  --faint:#6B7684;--faint2:#8A93A0;--btn:#F1EDE2;--btnhover:#E7E1D1;
+  --accent:#C2913A;--accenthover:#D6A54A;--accenttext:#1B2733;
+  --log:#22313F;--logtext:#C3CDD6;--note:#F6EFD9;--noteline:#E4D6A8;--notetext:#7A6A3A;
+  --editbg:#FFFDF4;--hover:#F6F2E8;--track:#E3DECF;--overlay:rgba(27,39,51,.55);
+  --good:#D9F2D9;--warn:#FFE9C9;--bad:#F6D0D0;--info:#CCE4F7;--dup:#EAD9F2;--skip:#E9E9E9;
+  --stop:#D08B7E;--stopline:#C07668;
   --mono:ui-monospace,Consolas,Menlo,monospace}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-  background:var(--paper);color:#2B3540}
-header{background:var(--ink);color:#E9EDF1;padding:14px 22px;display:flex;
+  background:var(--bg);color:var(--text)}
+header{background:var(--head);color:var(--headtext);padding:14px 22px;display:flex;
   align-items:baseline;gap:14px;flex-wrap:wrap}
 header h1{font-size:1.05rem;margin:0;font-weight:600}
 header .logo{width:26px;height:26px;align-self:center;flex:none}
-header .sub{font-family:var(--mono);font-size:.72rem;color:var(--brass);
+header .sub{font-family:var(--mono);font-size:.72rem;color:var(--accent);
   letter-spacing:.12em;text-transform:uppercase}
-.bar{background:#fff;border-bottom:1px solid #DDD6C6;padding:12px 22px;display:flex;
+header .themebtn{margin-left:auto;align-self:center;background:transparent;color:inherit;border:1px solid currentColor;opacity:.8;padding:5px 11px;font-size:.8rem}
+header .themebtn:hover{background:transparent;opacity:1}
+.bar{background:var(--panel);border-bottom:1px solid var(--line);padding:12px 22px;display:flex;
   gap:10px;align-items:center;flex-wrap:wrap}
-.bar label{font-size:.82rem;color:#4B5764}
-input[type=text]{padding:7px 9px;border:1px solid #C9C2B2;border-radius:5px;
+.bar label{font-size:.82rem;color:var(--muted)}
+input[type=text],select{background:var(--panel);color:var(--text)}
+input[type=text]{padding:7px 9px;border:1px solid var(--line2);border-radius:5px;
   font-family:var(--mono);font-size:.82rem;min-width:240px}
-button{padding:8px 14px;border:1px solid #C9C2B2;background:#F1EDE2;border-radius:5px;
+button{padding:8px 14px;border:1px solid var(--line2);background:var(--btn);color:var(--text);border-radius:5px;
   font-size:.85rem;cursor:pointer}
-button:hover{background:#E7E1D1}
-button.primary{background:var(--brass);border-color:var(--brass);color:#1B2733;font-weight:600}
-button.primary:hover{background:#D6A54A}
+button:hover{background:var(--btnhover)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accenttext);font-weight:600}
+button.primary:hover{background:var(--accenthover)}
 button:disabled{opacity:.45;cursor:default}
-.counts{margin-left:auto;font-size:.8rem;color:#4B5764;display:flex;gap:12px}
+.counts{margin-left:auto;font-size:.8rem;color:var(--muted);display:flex;gap:12px}
 .counts b{font-weight:600}
 .dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:baseline}
 main{padding:14px 22px;display:grid;grid-template-columns:1fr;gap:12px}
-.tablewrap{background:#fff;border:1px solid #DDD6C6;border-radius:8px;overflow:auto;max-height:56vh}
+.tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:56vh}
 table{border-collapse:collapse;width:100%;font-size:.83rem}
-th{position:sticky;top:0;background:#ECE8DE;text-align:left;padding:8px 10px;
-  border-bottom:1px solid #D5CDBB;font-size:.75rem;letter-spacing:.04em;white-space:nowrap}
-td{padding:6px 10px;border-bottom:1px solid #EFEBE1;vertical-align:top}
+th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:8px 10px;
+  border-bottom:1px solid var(--line2);font-size:.75rem;letter-spacing:.04em;white-space:nowrap}
+td{padding:6px 10px;border-bottom:1px solid var(--rowline);vertical-align:top}
 tr.review td{background:var(--warn)}
 tr.copied td{background:var(--good)}
 tr.error td{background:var(--bad)}
 tr.online td{background:var(--info)}
-tr.skipped td{background:#E9E9E9;color:#8A93A0}
-tr.dup td{background:#EAD9F2}
+tr.skipped td{background:var(--skip);color:var(--faint2)}
+tr.dup td{background:var(--dup)}
 td[contenteditable]{cursor:text;min-width:60px}
-td[contenteditable]:focus{outline:2px solid var(--brass);background:#FFFDF4}
-td.dest{font-family:var(--mono);font-size:.72rem;color:#6B7684}
+td[contenteditable]:focus{outline:2px solid var(--accent);background:var(--editbg)}
+td.dest{font-family:var(--mono);font-size:.72rem;color:var(--faint)}
 .rowbtn{border:none;background:none;color:#A33;cursor:pointer;font-size:.85rem;padding:2px}
 .pager{display:flex;gap:8px;align-items:center;font-size:.82rem}
-.logwrap{background:var(--ink2);color:#C3CDD6;border-radius:8px;padding:10px 14px;
+.logwrap{background:var(--log);color:var(--logtext);border-radius:8px;padding:10px 14px;
   font-family:var(--mono);font-size:.76rem;max-height:170px;overflow:auto;white-space:pre-wrap}
-.progress{height:8px;background:#E3DECF;border-radius:4px;overflow:hidden}
-.progress i{display:block;height:100%;background:var(--brass);width:0;transition:width .3s}
-.note{font-size:.78rem;color:#7A6A3A;background:#F6EFD9;border:1px solid #E4D6A8;
+.progress{height:8px;background:var(--track);border-radius:4px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.note{font-size:.78rem;color:var(--notetext);background:var(--note);border:1px solid var(--noteline);
   border-radius:6px;padding:8px 12px}
+
+#themePanel{display:none;position:fixed;top:56px;right:14px;z-index:60;width:340px;max-width:calc(100vw - 28px);
+  background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:10px;
+  box-shadow:0 8px 28px rgba(0,0,0,.35);padding:14px 16px;font-size:.84rem}
+#themePanel h3{margin:0 0 8px;font-size:.95rem}
+#themePanel .presets{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:12px}
+#themePanel .preset{display:flex;align-items:center;gap:8px;padding:5px 8px;text-align:left;font-size:.78rem}
+#themePanel .preset.on{outline:2px solid var(--accent)}
+#themePanel .sw{display:flex;flex:none;width:34px;height:20px;border-radius:4px;overflow:hidden;border:1px solid rgba(128,128,128,.4)}
+#themePanel .sw i{flex:1}
+#themePanel .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}
+#themePanel input[type=color]{width:46px;height:26px;padding:0;border:1px solid var(--line2);background:none;border-radius:4px;cursor:pointer}
+#themePanel .hint{font-size:.74rem;color:var(--faint);margin-top:8px}
+#themePanel .warn{display:none;font-size:.76rem;margin-top:8px;padding:6px 8px;border-radius:5px;background:var(--warn);color:var(--text)}
+#themePanel .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 @media(max-width:800px){input[type=text]{min-width:150px}}
 </style>
+<script>
+/* ---- Shelfwright color themes ------------------------------------------
+   Five colors drive everything; every other shade is derived from them.
+   The choice is saved in this browser (localStorage key "lo_theme").       */
+(function(){
+  const DEF={head:"#1B2733",bg:"#F4F1EA",panel:"#FFFFFF",text:"#2B3540",accent:"#C2913A"};
+  const PRESETS=[
+    {n:"Shelfwright",...DEF},
+    {n:"Midnight",head:"#0E151D",bg:"#131B25",panel:"#1B2632",text:"#DCE3EA",accent:"#D9A441"},
+    {n:"Graphite",head:"#2D2F33",bg:"#F1F2F4",panel:"#FFFFFF",text:"#25282C",accent:"#4F7CAC"},
+    {n:"Forest",head:"#1F3A2C",bg:"#EFF3EA",panel:"#FFFFFF",text:"#25332A",accent:"#7FA650"},
+    {n:"Ocean",head:"#12354D",bg:"#EAF2F7",panel:"#FFFFFF",text:"#20303D",accent:"#2F9DB8"},
+    {n:"Plum",head:"#47213D",bg:"#F6EEF3",panel:"#FFFFFF",text:"#34232E",accent:"#C9577F"},
+    {n:"Sunset",head:"#3B2A24",bg:"#FBF2E8",panel:"#FFFFFF",text:"#3A2E28",accent:"#E0742F"},
+    {n:"High contrast",head:"#000000",bg:"#000000",panel:"#0A0A0A",text:"#FFFFFF",accent:"#FFD400"}
+  ];
+  const KEYS=["head","bg","panel","text","accent"];
+  const ok=c=>typeof c==="string"&&/^#[0-9a-fA-F]{6}$/.test(c);
+  const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+  const hx=a=>"#"+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("");
+  const mix=(a,b,t)=>{const x=rgb(a),y=rgb(b);return hx(x.map((v,i)=>v*(1-t)+y[i]*t));};
+  const lum=c=>{const [r,g,b]=rgb(c).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b;};
+  const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+  const same=(a,b)=>KEYS.every(k=>String(a[k]).toLowerCase()===String(b[k]).toLowerCase());
+  function derive(t){
+    const dark=lum(t.panel)<.35, W="#FFFFFF", K="#000000";
+    const st=(base,r)=>mix(t.panel,base,dark?r+.1:r);
+    const accDark=lum(t.accent)<=.45, headDark=lum(t.head)<.5;
+    return {
+      "--head":t.head,"--headtext":headDark?"#E9EDF1":"#1B2733","--bg":t.bg,"--panel":t.panel,
+      "--panel2":mix(t.panel,t.text,.07),"--line":mix(t.panel,t.text,.16),"--line2":mix(t.panel,t.text,.26),
+      "--rowline":mix(t.panel,t.text,.08),"--text":t.text,"--muted":mix(t.text,t.panel,.25),
+      "--faint":mix(t.text,t.panel,.45),"--faint2":mix(t.text,t.panel,.55),
+      "--btn":mix(t.panel,t.text,.07),"--btnhover":mix(t.panel,t.text,.14),
+      "--accent":t.accent,"--accenthover":accDark?mix(t.accent,W,.18):mix(t.accent,K,.12),
+      "--accenttext":accDark?"#FFFFFF":"#1B2733",
+      "--log":headDark?mix(t.head,W,.07):"#22313F","--logtext":"#C3CDD6",
+      "--note":mix(t.panel,t.accent,.14),"--noteline":mix(t.panel,t.accent,.35),"--notetext":mix(t.text,t.accent,.3),
+      "--editbg":mix(t.panel,t.accent,.08),"--hover":mix(t.panel,t.text,.05),"--track":mix(t.panel,t.text,.14),
+      "--overlay":"rgba(0,0,0,.55)",
+      "--good":st("#3FA34D",.2),"--warn":st("#E69A28",.2),"--bad":st("#D64545",.2),
+      "--info":st("#3B8FD9",.2),"--dup":st("#9B59B6",.2),"--skip":st("#808080",.18)
+    };
+  }
+  function apply(t){
+    const root=document.documentElement, st=root.style;
+    Object.keys(derive(DEF)).forEach(k=>st.removeProperty(k));
+    if(same(t,DEF)){st.removeProperty("color-scheme");return;}   // pristine original look
+    const v=derive(t); Object.keys(v).forEach(k=>st.setProperty(k,v[k]));
+    st.setProperty("color-scheme",lum(t.panel)<.35?"dark":"light");
+  }
+  function load(){
+    try{const j=JSON.parse(localStorage.getItem("lo_theme")||"null");
+        if(j&&KEYS.every(k=>ok(j[k]))) return Object.fromEntries(KEYS.map(k=>[k,j[k]]));}catch(e){}
+    return {...DEF};
+  }
+  function save(t){try{ if(same(t,DEF)) localStorage.removeItem("lo_theme"); else localStorage.setItem("lo_theme",JSON.stringify(t)); }catch(e){}}
+  window.ShelfTheme={DEF,PRESETS,KEYS,apply,load,save,same,ratio,ok};
+  apply(load());                       // before first paint: no flash of the wrong colors
+})();
+</script>
 </head>
 <body>
 <header>
   <svg class="logo" viewBox="0 0 256 256" role="img" aria-label="Shelfwright logo"><rect width="256" height="256" rx="58" fill="#22313F"/><rect x="48" y="98" width="34" height="108" rx="4" fill="#8DA3B5"/><rect x="48" y="112" width="34" height="6" fill="#C2913A"/><rect x="48" y="180" width="34" height="6" fill="#C2913A"/><rect x="90" y="76" width="34" height="130" rx="4" fill="#F4F1EA"/><rect x="90" y="90" width="34" height="6" fill="#C2913A"/><rect x="90" y="180" width="34" height="6" fill="#C2913A"/><rect x="132" y="54" width="34" height="152" rx="4" fill="#8DA3B5"/><rect x="132" y="68" width="34" height="6" fill="#C2913A"/><rect x="132" y="180" width="34" height="6" fill="#C2913A"/><rect x="174" y="32" width="34" height="174" rx="4" fill="#F4F1EA"/><rect x="174" y="46" width="34" height="6" fill="#C2913A"/><rect x="174" y="180" width="34" height="6" fill="#C2913A"/><rect x="34" y="206" width="188" height="11" rx="5.5" fill="#C2913A"/></svg>
   <h1>Shelfwright</h1>
   <span class="sub">Scan &middot; Review &middot; Copy &mdash; running on your NAS &middot; v{{ version }}</span>
+  <button class="themebtn" id="btnTheme" title="Change the app colors">&#127912; Colors</button>
 </header>
+
+<div id="themePanel" role="dialog" aria-label="Color theme">
+  <h3>Colors</h3>
+  <div class="presets" id="themePresets"></div>
+  <div class="row"><span>Header</span><input type="color" id="th_head"></div>
+  <div class="row"><span>Page background</span><input type="color" id="th_bg"></div>
+  <div class="row"><span>Panels &amp; table</span><input type="color" id="th_panel"></div>
+  <div class="row"><span>Text</span><input type="color" id="th_text"></div>
+  <div class="row"><span>Accent (buttons &amp; highlights)</span><input type="color" id="th_accent"></div>
+  <div class="warn" id="themeWarn">Heads up: text and panel colors are close together and may be hard to read.</div>
+  <div class="hint">Saved in this browser only. Status colors (review, copied, duplicate, error) adjust automatically.</div>
+  <div class="acts"><button id="themeReset">Reset to default</button><button class="primary" id="themeClose">Done</button></div>
+</div>
 
 <div class="bar">
   <label>Source <input type="text" id="source" value="{{ source }}"></label>
@@ -84,7 +186,7 @@ td.dest{font-family:var(--mono);font-size:.72rem;color:#6B7684}
   <label><input type="checkbox" id="lookup"> Online lookup during scan</label>
   <label title="Narrator, (Unabridged), format and year tags are always removed. Tick this to also remove EVERY other (...) or [...] from titles and series."><input type="checkbox" id="stripParens"> Strip all (...) from titles</label>
   <label title="When a structured Author\Series\Book path and the embedded tags disagree, believe the folders (rows are marked 'tags differ'). Untick to believe the tags instead. Sidecar metadata.opf / metadata.json always win."><input type="checkbox" id="trustFolders" checked> Trust folder names over embedded tags</label>
-  <span style="font-size:.82rem;color:#4B5764;border-left:1px solid #DDD6C6;padding-left:10px" title="Ticked sources are used only when folders and filenames provided nothing - for libraries where that source was polluted by a bad import.">Use only as last resort:
+  <span style="font-size:.82rem;color:var(--muted);border-left:1px solid var(--line);padding-left:10px" title="Ticked sources are used only when folders and filenames provided nothing - for libraries where that source was polluted by a bad import.">Use only as last resort:
     <label><input type="checkbox" id="distrustOpf"> .opf</label>
     <label><input type="checkbox" id="distrustJson"> metadata.json</label>
     <label><input type="checkbox" id="distrustTags"> embedded tags</label>
@@ -96,7 +198,7 @@ td.dest{font-family:var(--mono);font-size:.72rem;color:#6B7684}
   <label title="Off: folders carry just the book title; the series position lives in the metadata (opf / json / tags), which Audiobookshelf and Calibre read. On: folders become '01 - Title'."><input type="checkbox" id="numberFolders"> Number folders by series position</label>
   <button class="primary" id="btnScan">1. Scan</button>
   <button class="primary" id="btnCopy">2. Copy Into New Structure</button>
-  <button id="btnStop" style="display:none;background:#D08B7E;border-color:#C07668;color:#fff">&#9632; Stop</button>
+  <button id="btnStop" style="display:none;background:var(--stop);border-color:var(--stopline);color:#fff">&#9632; Stop</button>
 </div>
 
 <div class="bar">
@@ -135,7 +237,7 @@ Dockerfile - rebuild the image.</div></main>
 {% endif %}
 
 <main>
-  <div class="bar" id="bulkbar" style="display:none;border:1px solid #E4D6A8;background:#F6EFD9;border-radius:6px">
+  <div class="bar" id="bulkbar" style="display:none;border:1px solid var(--noteline);background:var(--note);border-radius:6px">
     <b id="bulkCount" style="font-size:.82rem"></b>
     <input type="text" id="bulkAuthor" placeholder="Set author (blank = keep)">
     <input type="text" id="bulkSeries" placeholder="Set series (blank = keep)">
@@ -146,7 +248,7 @@ Dockerfile - rebuild the image.</div></main>
     <button id="btnUncheck">Uncheck all</button>
   </div>
   <div class="progress"><i id="progressBar"></i></div>
-  <div id="eta" style="font-size:.78rem;color:#7A8590"></div>
+  <div id="eta" style="font-size:.78rem;color:var(--faint)"></div>
   <div class="tablewrap">
     <table>
       <thead><tr>
@@ -154,7 +256,7 @@ Dockerfile - rebuild the image.</div></main>
         <th>Type</th><th>Author</th><th>Series</th><th>#</th><th>Title</th>
         <th>Will be filed under</th><th>Source</th><th>Meta</th><th>Status</th><th></th>
       </tr></thead>
-      <tbody id="rows"><tr><td colspan="11" style="color:#8A93A0">
+      <tbody id="rows"><tr><td colspan="11" style="color:var(--faint2)">
         Press Scan to read your library. Tip: click any Author / Series / # / Title cell
         to edit it in place - changes save when you click away.</td></tr></tbody>
     </table>
@@ -173,11 +275,11 @@ Dockerfile - rebuild the image.</div></main>
   <div class="logwrap" id="log"></div>
 </main>
 
-<div id="pickerOverlay" style="display:none;position:fixed;inset:0;background:rgba(27,39,51,.55);z-index:50">
-  <div style="background:#fff;max-width:520px;margin:8vh auto;border-radius:10px;padding:20px 22px;max-height:70vh;display:flex;flex-direction:column">
+<div id="pickerOverlay" style="display:none;position:fixed;inset:0;background:var(--overlay);z-index:50">
+  <div style="background:var(--panel);color:var(--text);max-width:520px;margin:8vh auto;border-radius:10px;padding:20px 22px;max-height:70vh;display:flex;flex-direction:column">
     <h3 style="margin:0 0 4px;font-size:1rem">Choose a folder</h3>
-    <div id="pickerPath" style="font-family:var(--mono);font-size:.78rem;color:#6B7684;margin-bottom:10px;word-break:break-all"></div>
-    <div id="pickerList" style="overflow:auto;border:1px solid #DDD6C6;border-radius:6px;flex:1;min-height:180px"></div>
+    <div id="pickerPath" style="font-family:var(--mono);font-size:.78rem;color:var(--faint);margin-bottom:10px;word-break:break-all"></div>
+    <div id="pickerList" style="overflow:auto;border:1px solid var(--line);border-radius:6px;flex:1;min-height:180px"></div>
     <div style="display:flex;gap:10px;margin-top:12px;justify-content:flex-end">
       <button id="pickerCancel">Cancel</button>
       <button class="primary" id="pickerSelect">Select this folder</button>
@@ -192,6 +294,33 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
 const perPageSaved=store.get("lo_perpage");
 const $=id=>{const el=document.getElementById(id); if(!el) console.error("Shelfwright UI: missing element #"+id); return el;};
 const esc=s=>(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---- color theme panel ----
+(function(){
+  const T=window.ShelfTheme; if(!T) return;
+  let cur=T.load();
+  const panel=$("themePanel"), box=$("themePresets");
+  T.PRESETS.forEach((p,i)=>{
+    const b=document.createElement("button"); b.className="preset"; b.type="button"; b.dataset.i=i;
+    b.innerHTML=`<span class="sw"><i style="background:${p.head}"></i><i style="background:${p.bg}"></i><i style="background:${p.accent}"></i></span><span>${esc(p.n)}</span>`;
+    b.onclick=()=>{cur={...T.PRESETS[i]}; delete cur.n; commit();};
+    box.appendChild(b);
+  });
+  function sync(){
+    T.KEYS.forEach(k=>{ $("th_"+k).value=cur[k].toLowerCase(); });
+    [...box.children].forEach((b,i)=>{ const p=T.PRESETS[i]; b.classList.toggle("on",T.KEYS.every(k=>p[k].toLowerCase()===cur[k].toLowerCase())); });
+    $("themeWarn").style.display=(T.ratio(cur.text,cur.panel)<3||T.ratio(cur.text,cur.bg)<3)?"block":"none";
+  }
+  function commit(){ T.apply(cur); T.save(cur); sync(); }
+  T.KEYS.forEach(k=>{ $("th_"+k).addEventListener("input",e=>{ cur[k]=e.target.value; commit(); }); });
+  $("themeReset").onclick=()=>{ cur={...T.DEF}; commit(); };
+  const close=()=>{ panel.style.display="none"; };
+  $("themeClose").onclick=close;
+  $("btnTheme").onclick=e=>{ e.stopPropagation(); if(panel.style.display==="block"){close();return;} sync(); panel.style.display="block"; };
+  document.addEventListener("click",e=>{ if(panel.style.display==="block"&&!panel.contains(e.target)&&e.target.id!=="btnTheme") close(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });
+  sync();
+})();
 
 async function api(url, opts){
   const r=await fetch(url, opts);
@@ -233,7 +362,7 @@ async function loadBooks(){
     tb.appendChild(tr);
   }
   updateBulk();
-  if(!d.books.length) tb.innerHTML=`<tr><td colspan="11" style="color:#8A93A0">No books match.</td></tr>`;
+  if(!d.books.length) tb.innerHTML=`<tr><td colspan="11" style="color:var(--faint2)">No books match.</td></tr>`;
 }
 
 document.addEventListener("focusout", async e=>{
@@ -270,8 +399,8 @@ async function pickerLoad(path){
   const mk=(label,go)=>{
     const div=document.createElement("div");
     div.textContent=label;
-    div.style.cssText="padding:7px 12px;cursor:pointer;border-bottom:1px solid #EFEBE1;font-size:.85rem";
-    div.onmouseenter=()=>div.style.background="#F6F2E8";
+    div.style.cssText="padding:7px 12px;cursor:pointer;border-bottom:1px solid var(--rowline);font-size:.85rem";
+    div.onmouseenter=()=>div.style.background="var(--hover)";
     div.onmouseleave=()=>div.style.background="";
     div.onclick=()=>pickerLoad(go);
     list.appendChild(div);
@@ -287,7 +416,7 @@ async function pickerLoad(path){
   if(!d.dirs.length){
     const e=document.createElement("div");
     e.textContent="(no subfolders)";
-    e.style.cssText="padding:10px 12px;color:#98A2AE;font-size:.82rem";
+    e.style.cssText="padding:10px 12px;color:var(--faint2);font-size:.82rem";
     list.appendChild(e);
   }
 }
@@ -427,8 +556,8 @@ async function poll(){
       `<span><b>${s.counts.total}</b> books</span>`+
       `<span><i class="dot" style="background:var(--warn)"></i>${s.counts.review} review</span>`+
       `<span><i class="dot" style="background:var(--good)"></i>${s.counts.copied} copied</span>`+
-      (s.counts.dups?`<span><i class="dot" style="background:#EAD9F2"></i>${s.counts.dups} possible dups</span>`:"")+
-      (s.counts.skipped?`<span><i class="dot" style="background:#E9E9E9"></i>${s.counts.skipped} skipped</span>`:"")+
+      (s.counts.dups?`<span><i class="dot" style="background:var(--dup)"></i>${s.counts.dups} possible dups</span>`:"")+
+      (s.counts.skipped?`<span><i class="dot" style="background:var(--skip)"></i>${s.counts.skipped} skipped</span>`:"")+
       (s.counts.error?`<span><i class="dot" style="background:var(--bad)"></i>${s.counts.error} errors</span>`:"");
     // ETA
     const [c,t]=s.progress;

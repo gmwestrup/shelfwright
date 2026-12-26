@@ -53,6 +53,17 @@ for fname in ("core.py", "app.py", os.path.join("templates", "index.html")):
 
 
 # ---------------------------------------------------------------------------
+section("UI color themes")
+# ---------------------------------------------------------------------------
+_html = open(os.path.join(REPO_ROOT, "docker", "templates", "index.html"), encoding="utf-8").read()
+check("Colors button and panel present", 'id="btnTheme"' in _html and 'id="themePanel"' in _html)
+check("theme engine defined before first paint", _html.index("window.ShelfTheme") < _html.index("<body>"))
+_stray = [c for c in ("#fff;", "#DDD6C6", "#4B5764", "#F1EDE2")
+          if c in _html.split("</style>")[0].split("/* THEME VARIABLES")[1].split("}")[1]]
+check("page CSS uses theme variables, not hardcoded colors", not _stray)
+
+
+# ---------------------------------------------------------------------------
 section("Both files at least import cleanly")
 # ---------------------------------------------------------------------------
 try:

@@ -4,6 +4,21 @@ All notable changes to Library Organizer, newest first. Both editions
 (Windows and Docker/NAS) ship the same `core.py` / `app.py` / templates,
 so every entry applies to both unless noted.
 
+## v1.13.0 — change the colors, automatic releases
+
+- **New: Colors button** (top right of the app). Pick one of 8 ready-made themes
+  (Shelfwright, Midnight, Graphite, Forest, Ocean, Plum, Sunset, High contrast) or set
+  your own header, background, panel, text and accent colors. Every other shade —
+  borders, buttons, table rows, review/copied/duplicate/error colors — is derived
+  automatically, so dark themes work. The choice is remembered in your browser and
+  *Reset to default* restores the original look. A warning shows if text and background
+  are too close to read.
+- **New: automatic releases.** Bumping the version and pushing to `main` now builds the
+  Docker, Windows and full-repo zips, creates the GitHub Release (tag `vX.Y.Z`) and
+  publishes the versioned Docker image. See `docs/RELEASING.md`. `tools/bump_version.py`
+  updates both editions' version and the README badge in one go.
+- CI: the Python-version jobs no longer cancel each other, and the actions were updated.
+
 ## v1.12.4 — privacy pass
 
 - Removed the last site-specific NAS share name from example comments and docs; examples

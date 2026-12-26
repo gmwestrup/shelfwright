@@ -1,0 +1,122 @@
+name: Release
+
+# Automatic releases.
+#   Bump VERSION in docker/app.py AND windows/app.py (tools/bump_version.py does both),
+#   add notes, push to main  ->  this workflow:
+#     1. checks both editions agree on the version and the smoke test passes,
+#     2. builds shelfwright-{docker,windows,github}-vX.Y.Z.zip,
+#     3. creates the GitHub Release + tag vX.Y.Z with the zips attached,
+#     4. starts the Docker image publish for that tag (ghcr.io/<owner>/shelfwright:X.Y.Z).
+#   If release vX.Y.Z already exists, nothing happens - so ordinary pushes are safe.
+#   Run it by hand any time from the Actions tab (Release -> Run workflow).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docker/app.py"
+      - "windows/app.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write     # create the tag + release
+  actions: write      # start the Docker image publish for the new tag
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Read and check the version
+        id: v
+        run: |
+          read_ver() { grep -m1 -E '^VERSION *= *"' "$1" | sed -E 's/.*"([^"]+)".*/\1/'; }
+          D=$(read_ver docker/app.py); W=$(read_ver windows/app.py)
+          if [ "$D" != "$W" ]; then
+            echo "::error::Version mismatch: docker/app.py=$D windows/app.py=$W - bump both (python tools/bump_version.py X.Y.Z)"; exit 1
+          fi
+          if ! [[ "$D" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::VERSION '$D' is not X.Y.Z"; exit 1
+          fi
+          echo "version=$D" >> "$GITHUB_OUTPUT"
+          if gh release view "v$D" >/dev/null 2>&1 || git rev-parse -q --verify "refs/tags/v$D" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v$D already exists - nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Will create release v$D"
+          fi
+
+      - uses: actions/setup-python@v6
+        if: steps.v.outputs.exists == 'false'
+        with:
+          python-version: "3.12"
+
+      - name: Smoke test before releasing
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          pip install flask mutagen waitress
+          python tests/test_smoke.py
+
+      - name: Build the download zips
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          mkdir -p dist work
+          # Docker / NAS edition
+          D="work/shelfwright-docker-v$V"; mkdir -p "$D"
+          cp -r docker/. "$D"/ ; cp docs/INSTALL.md docs/CHANGELOG.md "$D"/
+          # Windows edition
+          W="work/shelfwright-windows-v$V"; mkdir -p "$W"
+          cp -r windows/. "$W"/ ; cp docs/CHANGELOG.md "$W"/
+          find work -name "__pycache__" -type d -prune -exec rm -rf {} +
+          (cd work && zip -qr "../dist/shelfwright-docker-v$V.zip"  "shelfwright-docker-v$V")
+          (cd work && zip -qr "../dist/shelfwright-windows-v$V.zip" "shelfwright-windows-v$V")
+          # Whole repository (no .git folder)
+          git archive --format=zip --prefix="shelfwright-v$V/" -o "dist/shelfwright-github-v$V.zip" HEAD
+          ls -l dist
+
+      - name: Write the release notes
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          F="docs/RELEASE_NOTES_v$V.md"
+          if [ -f "$F" ]; then
+            cp "$F" notes.md
+          else
+            # fall back to this version's section of the changelog
+            awk -v h="## v$V" 'index($0,h)==1{p=1;print;next} /^## v/{p=0} p' docs/CHANGELOG.md > notes.md
+            [ -s notes.md ] || echo "Shelfwright v$V" > notes.md
+          fi
+          {
+            echo ""
+            echo "---"
+            echo "**Downloads:** \`shelfwright-docker-*\` (Docker / NAS), \`shelfwright-windows-*\` (Windows PC), \`shelfwright-github-*\` (the whole repository)."
+            echo "**Docker image:** \`ghcr.io/${{ github.repository_owner }}/shelfwright:${{ steps.v.outputs.version }}\`"
+          } >> notes.md
+
+      - name: Create the release
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          gh release create "v$V" dist/*.zip \
+            --title "Shelfwright v$V" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA"
+
+      - name: Publish the versioned Docker image
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          # Tags created with the built-in token do not trigger other workflows,
+          # so start the image build for the new tag explicitly.
+          gh workflow run docker-publish.yml --ref "v${{ steps.v.outputs.version }}"

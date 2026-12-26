@@ -6,7 +6,7 @@ You have a complete, ready-to-commit project folder. To publish it:
 cd shelfwright          # this folder
 git init
 git add .
-git commit -m "Shelfwright v1.12.4"
+git commit -m "Shelfwright v1.13.0"
 ```
 
 Then on GitHub: **New repository** → don't initialize with a README
@@ -33,12 +33,10 @@ git push -u origin main
    `calibre`, `self-hosted`, `docker`, `nas`.
    **Social preview image:** Settings → General → *Social preview* → upload
    `docs/brand/social-banner.png` (1280x640) so links to the repo show the logo.
-3. **A release.** Tag `v1.12.4` (Releases → Draft a new release; paste in
-   `docs/RELEASE_NOTES_v1.12.4.md` as the description) and
-   attach the two zips you already share from your blog
-   (`shelfwright-docker-v1.12.4.zip`, `shelfwright-windows-v1.12.4.zip`) as
-   release assets — that gives people a stable download link separate
-   from "clone the whole repo."
+3. **Releases are automatic.** Bump the version, push to `main`, and the *Release*
+   workflow builds the Docker, Windows and full-repo zips, creates the GitHub Release
+   and publishes the matching Docker image. Full steps and one-time settings:
+   [`docs/RELEASING.md`](RELEASING.md).
 4. Update the two download buttons on `george-westrup.com/organizer` to
    point at the GitHub release assets instead of (or in addition to)
    your own WordPress Media uploads, if you'd like GitHub to be the
