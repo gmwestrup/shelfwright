@@ -9,10 +9,10 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-C2913A">
-  <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-1B2733">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-1B2733">
   <img alt="Docker ready" src="https://img.shields.io/badge/docker-ready-1B2733">
   <img alt="Windows" src="https://img.shields.io/badge/windows-supported-1B2733">
-  <img alt="Version 1.13.0" src="https://img.shields.io/badge/version-1.13.0-C2913A">
+  <img alt="Version 1.13.1" src="https://img.shields.io/badge/version-1.13.1-C2913A">
 </p>
 
 > *Formerly “Library Organizer.”* Same app — new name, new icon.
@@ -183,16 +183,14 @@ the checks with `python tests/test_smoke.py`.
 Honest list of things the scanner does not (yet) get right — useful to know,
 and the best places to contribute a test case:
 
-- **Bare `Author/Title.m4b` layouts with no embedded tags.** If an author
-  folder holds a single loose file (or several separate `.m4b` files side by
-  side), the folder can be mistaken for the book, so the author ends up
-  *Unknown* or the files are grouped as one book. Embedded tags or an `.opf`
-  sidecar avoid this, and anything it is unsure about is marked *needs review*.
-- **Filename order.** `Title - Author.epub` is ambiguous with
-  `Author - Title.epub`; Shelfwright assumes the second unless a tag or
-  folder says otherwise.
-- **Copy-style suffixes.** `Book (1).epub` and `Book - Copy.epub` are not
-  recognized as duplicates of `Book.epub` unless the title metadata matches.
+- **Ambiguous `Title - Author` file names.** Shelfwright swaps the order when the
+  second half clearly reads like a person (`The Martian - Andy Weir`) or the library
+  shows that name is an author. When both halves look like people and nothing else
+  says which is which (`Ready Player One - Ernest Cline` with no other file by him),
+  it keeps `Author - Title`; those rows are the ones worth a glance.
+- **Copies in other folders.** `Book - Copy.epub` and `Copy of Book.epub` are always
+  recognized as copies, and `Book (1).epub` is when `Book.epub` sits beside it. A
+  `(1)` copy in a *different* folder keeps its `(1)` and is not matched.
 - **No login on the web UI.** Keep it on your home network; never port-forward it
   (see [SECURITY.md](SECURITY.md)).
 

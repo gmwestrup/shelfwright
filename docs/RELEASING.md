@@ -8,9 +8,10 @@ Releases are automatic. You only change the version and push.
    ```bash
    python tools/bump_version.py 1.13.1
    ```
+   (GitHub Desktop: *Repository → Open in Command Prompt*, then run that line.)
    No Python on the command line? Edit `VERSION = "..."` near the top of **both**
    `docker/app.py` and `windows/app.py` — they must match.
-2. **Describe the change.** Add a `## v1.13.1` section at the top of `docs/CHANGELOG.md`.
+2. **Describe the change.** Add a `## [1.13.1]` section at the top of `docs/CHANGELOG.md` (`## v1.13.1` also works).
    Optional: write nicer release notes in `docs/RELEASE_NOTES_v1.13.1.md` (if that file
    exists it becomes the release description; otherwise the changelog section is used).
 3. **Commit and push to `main`** (GitHub Desktop: *Commit to main*, then *Push origin*).
@@ -21,12 +22,14 @@ Releases are automatic. You only change the version and push.
 
 | Step | Workflow | Result |
 |---|---|---|
-| Every push to `main` | **CI** | Compiles and smoke-tests on Python 3.9 and 3.12 |
+| Every push to `main` | **CI** | Compiles and smoke-tests on Python 3.10 and 3.12 |
 | Version changed in `app.py` | **Release** | Checks both editions agree, runs the smoke test, builds `shelfwright-docker-vX.Y.Z.zip`, `shelfwright-windows-vX.Y.Z.zip`, `shelfwright-github-vX.Y.Z.zip`, creates release + tag `vX.Y.Z` |
 | New tag `vX.Y.Z` | **Publish Docker image** | Pushes `ghcr.io/<you>/shelfwright:X.Y.Z` (and `X.Y`); `latest` is updated by the push to `main` |
 
 If a release for that version already exists, the Release workflow does nothing — so
 normal pushes that don't change the version never create duplicates.
+
+Each zip's file name carries the version; the folder inside it is always just `shelfwright`.
 
 ## One-time settings
 
@@ -48,6 +51,7 @@ normal pushes that don't change the version never create duplicates.
 
 ## Troubleshooting
 
+- **A tag `vX.Y.Z` exists but there is no release** — GitHub Desktop can push a tag when you commit. That no longer blocks the workflow: only an existing *release* does. Run *Actions → Release → Run workflow*.
 - **"Version mismatch"** — `docker/app.py` and `windows/app.py` have different `VERSION`s.
   Run `python tools/bump_version.py X.Y.Z`.
 - **Release created but no versioned Docker image** — open *Actions → Publish Docker image*;
